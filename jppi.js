@@ -63,7 +63,7 @@ require([
         return response.json();
       })
       .then(full => {
-        const name = full.eng_name || full.name || attrs.eng_name || "Location";
+        const name = full.eng_name || full.name || "Location";
         const category = full.main_category || attrs.main_category || "";
         const addressParts = [full.address, full.city, full.country]
           .map(value => String(value ?? "").trim())
@@ -145,7 +145,7 @@ require([
 
   const search = new Search({
     view,
-    allPlaceholder: "Search landmarks or places...",
+    allPlaceholder: "Search a city, country or place…",
     includeDefaultSources: true,
     locationEnabled: false,
     popupEnabled: true,
@@ -187,7 +187,7 @@ require([
 
   const globalLayer = new FeatureLayer({
     url: window.LANDMARKS_SERVICE_URL,
-    outFields: ["id", "main_category", "eng_name"],
+    outFields: ["id", "main_category"],
     popupEnabled: false,
     renderer: globalRenderer
   });
@@ -204,29 +204,6 @@ require([
     }
   });
 
-  search.on("select-result", event => {
-    if (event.source?.layer === globalLayer && event.result?.feature) {
-      openLandmark(event.result.feature);
-    }
-  });
-
-  globalLayer.when(() => {
-    const landmarksSource = {
-      layer: globalLayer,
-      popupEnabled: false,
-      searchFields: ["eng_name"],
-      displayField: "eng_name",
-      exactMatch: false,
-      outFields: ["id", "main_category", "eng_name"],
-      name: "Jewish Landmarks",
-      placeholder: "e.g., Rabbi Itzhak Huri Synagogue",
-      maxResults: 6,
-      maxSuggestions: 8,
-      suggestionsEnabled: true,
-      minSuggestCharacters: 2
-    };
-    search.sources.unshift(landmarksSource);
-  });
 
   filterDiv.querySelectorAll(".filterBtn").forEach(btn => {
     btn.addEventListener("click", () => {
