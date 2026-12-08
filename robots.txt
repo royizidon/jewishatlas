@@ -4,3 +4,6 @@ Allow: /
 
 # Sitemap location
 Sitemap: https://jewishatlas.org/sitemap.xml
+
+Sitemap: https://jewishatlas.org/sitemap-landmarks.xml
+Sitemap: https://jewishatlas.org/sitemap-cities.xml
