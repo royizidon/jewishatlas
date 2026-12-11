@@ -742,12 +742,14 @@ const createPopupTemplate = () => ({
         const siteUrl = normalizeUrl(full.website || full.Website || full.link || "");
 
         const googleSearchUrl = `https://www.google.com/search?q=${encodeURIComponent([name, cat, fullAddress].filter(Boolean).join(" "))}`;
-        const feedbackUrl = `https://docs.google.com/forms/d/e/1FAIpQLSeVWy9b_hWAk2qjTvabxsuQl-Lr1ewUY4CRVT6kTQGt7egSag/viewform?usp=pp_url&entry.1424782895=${encodeURIComponent(id)}`;
-
         // Build nav links
         const pt = GeoUtils.getPointFromGeometry(feature.graphic.geometry);
         const [lat, lon] = GeoUtils.toLatLon(pt);
         const hasCoords = Number.isFinite(lat) && Number.isFinite(lon);
+
+        // Feedback form gets the point's lat,long instead of its ID
+        const feedbackRef = hasCoords ? `${lat.toFixed(6)},${lon.toFixed(6)}` : "";
+        const feedbackUrl = `https://docs.google.com/forms/d/e/1FAIpQLSeVWy9b_hWAk2qjTvabxsuQl-Lr1ewUY4CRVT6kTQGt7egSag/viewform?usp=pp_url&entry.1424782895=${encodeURIComponent(feedbackRef)}`;
         const label = GeoUtils.buildLabel([name, address, city]) || "Destination";
         const encLabel = encodeURIComponent(label);
         const gmaps = hasCoords
@@ -803,9 +805,6 @@ const createPopupTemplate = () => ({
             <div class="tab-content" data-content="feedback">
               <div class="feedback-block">
                 <h3 class="feedback-title">Help us improve</h3>
-                <p class="feedback-text">
-                  Point ID: <strong>${escapeHtml(id)}</strong>
-                </p>
                 <p class="feedback-text">Found an issue or have updates to share?</p>
                 <a href="${feedbackUrl}" ${isMobile ? '' : 'target="_blank" rel="noopener"'} class="primary-button feedback-submit">Submit Feedback</a>
               </div>
