@@ -4,6 +4,13 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>About | Jewish Atlas</title>
+  <meta name="description" content="Learn about Jewish Atlas, an independent global mapping initiative documenting Jewish heritage and contemporary Jewish life across 121 countries, including its data sources and verification practices.">
+  <meta property="og:site_name" content="Jewish Atlas">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="About | Jewish Atlas">
+  <meta property="og:description" content="Discover the mission, data sources and verification practices behind Jewish Atlas, an independent global Jewish heritage map.">
+  <meta property="og:url" content="https://jewishatlas.org/about.html">
+  <meta property="og:image" content="https://jewishatlas.org/social-preview.png">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,6 +52,7 @@
     }
 
     .hero-eyebrow {
+      display: inline-block;
       font-family: 'Inter', sans-serif;
       font-size: 0.72rem;
       font-weight: 600;
@@ -70,6 +78,22 @@
       max-width: 520px;
       line-height: 1.65;
     }
+
+    .map-return {
+      text-align: center;
+      margin: 0 0 40px;
+    }
+
+    .map-return a {
+      color: var(--navy);
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-decoration: underline;
+      text-decoration-color: var(--gold);
+      text-underline-offset: 4px;
+    }
+
+    .map-return a:hover { color: var(--slate); }
 
     /* --- STATS ROW --- */
     .stats-row {
@@ -299,6 +323,53 @@
       margin-top: 6px;
     }
 
+    /* --- DATA SOURCES --- */
+    .source-list {
+      margin: 16px 0 24px;
+      padding-left: 22px;
+      color: var(--slate);
+    }
+
+    .source-list li {
+      padding: 4px 0;
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .source-list li::marker { color: var(--gold); }
+
+    .source-list a,
+    .source-contact {
+      color: var(--navy);
+      text-decoration: underline;
+      text-decoration-color: var(--gold);
+      text-underline-offset: 3px;
+      overflow-wrap: anywhere;
+    }
+
+    .source-list a:hover,
+    .source-contact:hover { color: var(--slate); }
+
+    .information-note {
+      border-top: 1px solid #e2e8f0;
+      margin-top: 24px;
+      padding-top: 16px;
+    }
+
+    .information-note h3 {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.35rem;
+      font-weight: 600;
+      margin: 12px 0 6px;
+      color: var(--navy);
+    }
+
+    .information-note p {
+      font-size: 0.95rem;
+      color: var(--slate);
+      line-height: 1.7;
+    }
+
     /* --- FOOTER --- */
     .minimal-footer {
       padding: 36px 0;
@@ -318,6 +389,7 @@
       .hero { padding: 40px 0 8px; }
     }
   </style>
+
 </head>
 <body>
 
@@ -330,14 +402,14 @@
     <section class="hero">
       <a href="index.html" class="hero-eyebrow" style="text-decoration: none;">Jewish Atlas</a>
       <h1>Every place tells a story.</h1>
-     <p class="hero-sub">Mapping synagogues, cemeteries, and heritage sites across 121 countries. Many are forgotten. We map them all.</p>
+     <p class="hero-sub">Mapping Jewish heritage and contemporary Jewish life across 121 countries. Connecting places, people and stories across generations.</p>
       <div style="width: 40px; height: 1px; background: #c5a47e; margin: 28px auto 0; opacity: 0.7;"></div>
     </section>
 
     <!-- STATS ROW -->
     <div class="stats-row">
       <div class="stat">
-        <div class="stat-number">20,000+</div>
+        <div class="stat-number">30,000+</div>
         <div class="stat-label">Sites mapped</div>
       </div>
       <div class="stat">
@@ -378,7 +450,7 @@
     <!-- MISSION -->
     <section class="section-intro">
       <h2>Preserving What Might Disappear</h2>
-      <p>Jewish Atlas is a global record of heritage — weaving fragments from old archives and local knowledge into one reliable digital record.</p>
+      <p>Jewish Atlas is an independent global mapping initiative that brings together geographical, historical and cultural information into a unified interactive platform.</p>
       <p>More than a database, this is a bridge. By making history visible, we connect people to their roots and help local communities reclaim their stories.</p>
       <p class="audience-tag">Built for travelers, educators, and families seeking to connect.</p>
     </section>
@@ -386,7 +458,7 @@
     <!-- IMAGE -->
     <figure class="featured-image">
       <img src="prague-cemetery.jpg" alt="Old Jewish Cemetery, Prague">
-      <figcaption>Old Jewish Cemetery, Prague — one of 35,000+ sites on the atlas</figcaption>
+      <figcaption>Old Jewish Cemetery, Prague — one of the sites mapped by Jewish Atlas</figcaption>
     </figure>
 
     <!-- HOW PEOPLE USE IT -->
@@ -404,14 +476,41 @@
       <h2>Why This Matters</h2>
       <p>Preservation is about continuity. By keeping Jewish presence visible and its history accessible, we ensure that these stories remain part of the global landscape, even when physical sites are vulnerable.</p>
       <div class="pull-quote">
-        "Every point on this map represents a community, a family, and a story made findable and remembered."
+        Every point on this map represents a community, a family, and a story made findable and remembered.
+      </div>
+    </section>
+
+    <!-- DATA SOURCES, VERIFICATION AND ACKNOWLEDGMENTS -->
+    <section class="section" id="data-sources">
+      <h2>Data Sources, Verification and Acknowledgments</h2>
+      <p>Jewish Atlas brings together geographical and historical information from a diverse range of sources, including mapping resources, historical records, online directories and contributions from individuals, communities and organizations worldwide. This information is organized, cross-referenced and integrated into a unified geographical platform.</p>
+      <p>OpenStreetMap is among the mapping resources used to identify and cross-reference geographical locations. © <a class="source-contact" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>.</p>
+      <p>To improve the accuracy and reliability of its heritage records, Jewish Atlas cross-references information, wherever possible, with established academic, historical and cultural heritage resources. These include, among others:</p>
+      <ul class="source-list">
+        <li><a href="https://cja.huji.ac.il/" target="_blank" rel="noopener noreferrer">The Bezalel Narkiss Index of Jewish Art and Material Culture, the Center for Jewish Art at the Hebrew University of Jerusalem</a></li>
+        <li><a href="https://www.esjf-cemeteries.org/" target="_blank" rel="noopener noreferrer">European Jewish Cemeteries Initiative (ESJF)</a></li>
+        <li><a href="https://www.jewishcemeteries.eu/" target="_blank" rel="noopener noreferrer">Jewish Cemeteries of Europe as a Shared Heritage</a></li>
+        <li><a href="https://www.foundationforjewishheritage.com/" target="_blank" rel="noopener noreferrer">Foundation for Jewish Heritage</a></li>
+        <li><a href="https://www.alemannia-judaica.de/" target="_blank" rel="noopener noreferrer">Alemannia Judaica</a></li>
+        <li><a href="https://www.visitjewishitaly.it/en/" target="_blank" rel="noopener noreferrer">Visit Jewish Italy</a></li>
+        <li><a href="https://jewisheritage.org/" target="_blank" rel="noopener noreferrer">European Association for the Preservation and Promotion of Jewish Culture and Heritage (AEPJ)</a></li>
+      </ul>
+      <p>Jewish Atlas gratefully acknowledges the valuable work of these and many other institutions, researchers and contributors dedicated to documenting and preserving Jewish heritage.</p>
+      <p>Wherever possible, source attribution and links to relevant external websites are provided, encouraging users to explore additional information and discover the work of these organizations. Where multiple relevant resources exist, a link provided for further reading may represent one of several available references.</p>
+      <p>Jewish Atlas is an independent initiative. References to external organizations do not imply formal affiliation, partnership or endorsement.</p>
+
+      <div class="information-note">
+        <h3>Information Accuracy</h3>
+        <p>Jewish Atlas strives to provide accurate and up-to-date information. However, site locations, historical details, opening hours and other information may be incomplete, approximate or subject to change. Users are encouraged to consult relevant sources and verify information independently, particularly before planning a visit.</p>
+        <h3>Corrections and Requests</h3>
+        <p>We welcome corrections, additional information, source attribution requests and concerns regarding the publication of sensitive site information, including requests to review or remove a location. Please contact us at <a class="source-contact" href="mailto:contact@jewishatlas.org">contact@jewishatlas.org</a>.</p>
       </div>
     </section>
 
     <!-- DEDICATE -->
     <section class="card-dark">
       <h2>Dedicate a Brick</h2>
-      <p>Create a permanent tribute to a person, family, or community. Your support keeps the Atlas free for everyone.</p>
+      <p>Dedicate a digital memorial brick to a person, family, or community on the Jewish Atlas memorial wall. Your support helps keep the Atlas accessible to everyone.</p>
       <div class="brick-preview">In memory of the Goldstein Family — Warsaw</div>
       <div>
         <a href="dedicate.html" class="btn-gold">Dedicate a Brick — ₪180</a>
@@ -427,11 +526,16 @@
       </p>
     </section>
 
+    <!-- RETURN TO MAP -->
+    <div class="map-return">
+      <a href="index.html">Explore the Atlas →</a>
+    </div>
+
   </main>
 
   <footer class="minimal-footer">
     <div class="container">
-      <p>&copy; 2025 Jewish Atlas · <a href="mailto:contact@jewishatlas.org">contact@jewishatlas.org</a></p>
+      <p>&copy; 2026 Jewish Atlas · <a href="mailto:contact@jewishatlas.org">contact@jewishatlas.org</a></p>
     </div>
   </footer>
 
