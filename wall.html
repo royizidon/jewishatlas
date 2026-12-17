@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Wall · Jewish Atlas</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Frank+Ruhl+Libre:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -12,8 +13,12 @@
   --stone: #f2e7d6;
   --stone-dark: #e4d3bd;
   --gold: #c5a47e;
+  --gold-deep: #86663f;   /* gold dark enough to read on stone */
+  --engrave: #3b2c1c;
   --text-dark: #121417;
   --text-soft: rgba(232,228,220,0.55);
+  --cols: 6;              /* set by the script to match the screen */
+  --gap: 7px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -51,7 +56,6 @@ body {
   color: var(--text-soft);
   font-weight: 400;
 }
-
 .header-link {
   font-size: 0.7rem;
   text-decoration: none;
@@ -78,12 +82,35 @@ body {
   border-radius: 4px;
   outline: none;
   font-family: Inter, sans-serif;
+  transition: border-color 0.2s;
 }
+.search-box input:focus { border-color: rgba(197, 164, 126, 0.45); }
 .search-box input::placeholder { color: rgba(255,255,255,0.3); }
+
+/* INTRO */
+.wall-intro {
+  text-align: center;
+  padding: 56px 20px 0;
+}
+.wall-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 400;
+  font-size: 2.6rem;
+  letter-spacing: 0.02em;
+  color: #efe6d8;
+}
+.wall-count {
+  margin-top: 10px;
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--gold);
+  min-height: 1em;
+}
 
 /* WALL */
 .wall-outer-container {
-  padding: 48px 20px 80px;
+  padding: 36px 20px 80px;
   display: flex;
   justify-content: center;
 }
@@ -92,87 +119,78 @@ body {
   max-width: 1200px;
   background: var(--mortar);
   padding: 8px;
+  overflow: hidden;
   box-shadow:
     0 40px 100px rgba(0,0,0,0.6),
     inset 0 2px 8px rgba(0,0,0,0.35),
     inset 0 -2px 8px rgba(0,0,0,0.2);
 }
+/* Running bond: every brick spans two half-columns, and every other row
+   starts and ends with a half brick, like a real wall. */
 .wall-grid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 7px 7px;
+  grid-template-columns: repeat(calc(var(--cols) * 2), 1fr);
+  gap: var(--gap);
 }
-/* Responsive columns */
-@media (max-width: 1100px) { .wall-grid { grid-template-columns: repeat(5, 1fr); } }
-@media (max-width: 860px)  { .wall-grid { grid-template-columns: repeat(4, 1fr); } }
-@media (max-width: 640px)  { .wall-grid { grid-template-columns: repeat(3, 1fr); } }
-@media (max-width: 420px)  { .wall-grid { grid-template-columns: repeat(2, 1fr); } }
 
 .brick {
   --stone-base: #f2e7d6;
   --stone-edge: #dfcdb5;
-  --tilt: 0deg;
+  grid-column: span 2;
   background:
-    radial-gradient(circle at 18% 30%,
-      rgba(255,255,255,0.25) 0 2%,
-      transparent 18%),
-    radial-gradient(circle at 75% 65%,
-      rgba(93,62,31,0.06) 0 3%,
-      transparent 24%),
-    linear-gradient(160deg,
-      rgba(255,255,255,0.2),
-      transparent 55%),
-    linear-gradient(to bottom,
-      var(--stone-base),
-      var(--stone-edge));
+    radial-gradient(circle at 18% 30%, rgba(255,255,255,0.25) 0 2%, transparent 18%),
+    radial-gradient(circle at 75% 65%, rgba(93,62,31,0.06) 0 3%, transparent 24%),
+    linear-gradient(160deg, rgba(255,255,255,0.2), transparent 55%),
+    linear-gradient(to bottom, var(--stone-base), var(--stone-edge));
   box-shadow:
-    /* Top highlight edge */
     inset 0 2px 0 rgba(255,255,255,0.65),
-    /* Left highlight edge */
     inset 2px 0 0 rgba(255,255,255,0.3),
-    /* Bottom dark edge — main thickness illusion */
     inset 0 -4px 0 rgba(50,30,8,0.28),
-    /* Right dark edge */
     inset -2px 0 0 rgba(50,30,8,0.16),
-    /* Outer drop shadow — brick sitting proud of mortar */
     0 4px 8px rgba(0,0,0,0.35);
-
-  height: 62px;
+  height: 78px;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   cursor: pointer;
   position: relative;
   overflow: hidden;
-  transform: rotate(var(--tilt));
+  /* No rotation: even a 0.1° tilt blurs the lettering in most browsers. */
   transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
 }
+.brick.half { grid-column: span 1; cursor: default; }
+.brick.blank { cursor: default; filter: sepia(0.45) brightness(0.42); }
 
-/* Stable variation: the wall does not change every time it loads.
-   Prime-number cycle (7n) so the pattern does NOT line up with the
-   column count (6/5/4/3/2 across breakpoints) — avoids vertical banding.
-   Each variant also gets its own subtle color, tilt, and grain offset so
-   no two neighbouring stones look stamped from the same mould. */
-.brick:nth-child(7n + 1) { --stone-base: #f3e8d8; --stone-edge: #dfcbb1; --tilt: -0.10deg; }
-.brick:nth-child(7n + 2) { --stone-base: #eadcc8; --stone-edge: #d9c3a7; --tilt:  0.08deg; }
-.brick:nth-child(7n + 3) { --stone-base: #f4eadb; --stone-edge: #e2d1ba; --tilt: -0.06deg; }
-.brick:nth-child(7n + 4) { --stone-base: #eee0cc; --stone-edge: #dbc6aa; --tilt:  0.11deg; }
-.brick:nth-child(7n + 5) { --stone-base: #f5ebdc; --stone-edge: #e3d2bb; --tilt: -0.08deg; }
-.brick:nth-child(7n + 6) { --stone-base: #ecdec9; --stone-edge: #d7c1a5; --tilt:  0.07deg; }
-.brick:nth-child(7n)     { --stone-base: #f1e5d3; --stone-edge: #ddc9ad; --tilt: -0.05deg; }
+/* Stable colour variation; 7-step cycle so it never lines up with the columns. */
+.brick:nth-child(7n + 1) { --stone-base: #f3e8d8; --stone-edge: #dfcbb1; }
+.brick:nth-child(7n + 2) { --stone-base: #eadcc8; --stone-edge: #d9c3a7; }
+.brick:nth-child(7n + 3) { --stone-base: #f4eadb; --stone-edge: #e2d1ba; }
+.brick:nth-child(7n + 4) { --stone-base: #eee0cc; --stone-edge: #dbc6aa; }
+.brick:nth-child(7n + 5) { --stone-base: #f5ebdc; --stone-edge: #e3d2bb; }
+.brick:nth-child(7n + 6) { --stone-base: #ecdec9; --stone-edge: #d7c1a5; }
+.brick:nth-child(7n)     { --stone-base: #f1e5d3; --stone-edge: #ddc9ad; }
 
-.brick:hover {
+.brick.named:hover,
+.brick.named:focus-visible {
   filter: brightness(1.05);
-  transform: translateY(-3px) rotate(var(--tilt));
+  transform: translateY(-3px);
   box-shadow:
     inset 0 2px 0 rgba(255,255,255,0.65),
     inset 2px 0 0 rgba(255,255,255,0.3),
     inset 0 -4px 0 rgba(50,30,8,0.28),
     inset -2px 0 0 rgba(50,30,8,0.16),
     0 8px 16px rgba(0,0,0,0.42);
+  outline: none;
 }
+.brick:focus-visible { box-shadow: 0 0 0 2px var(--gold), 0 8px 16px rgba(0,0,0,0.42); }
 
-/* Fine stone grain — three sparse speckle gradients */
+/* Fine stone grain */
 .brick::after {
   content: "";
   position: absolute;
@@ -180,18 +198,11 @@ body {
   opacity: 0.32;
   pointer-events: none;
   background:
-    radial-gradient(circle at 12% 25%,
-      rgba(65,42,20,0.10) 0 0.6px,
-      transparent 1px),
-    radial-gradient(circle at 68% 72%,
-      rgba(255,255,255,0.30) 0 0.7px,
-      transparent 1.2px),
-    radial-gradient(circle at 84% 18%,
-      rgba(65,42,20,0.08) 0 0.5px,
-      transparent 1px);
+    radial-gradient(circle at 12% 25%, rgba(65,42,20,0.10) 0 0.6px, transparent 1px),
+    radial-gradient(circle at 68% 72%, rgba(255,255,255,0.30) 0 0.7px, transparent 1.2px),
+    radial-gradient(circle at 84% 18%, rgba(65,42,20,0.08) 0 0.5px, transparent 1px);
   background-size: 19px 17px, 23px 21px, 29px 25px;
 }
-/* Shift the grain per variant so the speckle isn't identical stone-to-stone */
 .brick:nth-child(7n + 1)::after { background-position: 0 0, 4px 8px, 11px 3px; }
 .brick:nth-child(7n + 2)::after { background-position: 7px 3px, 1px 12px, 16px 7px; }
 .brick:nth-child(7n + 3)::after { background-position: 3px 9px, 9px 2px, 5px 14px; }
@@ -199,25 +210,57 @@ body {
 .brick:nth-child(7n + 5)::after { background-position: 5px 13px, 14px 6px, 2px 9px; }
 .brick:nth-child(7n + 6)::after { background-position: 13px 7px, 6px 1px, 9px 17px; }
 .brick:nth-child(7n)::after     { background-position: 9px 2px, 17px 10px, 4px 5px; }
+
+/* Engraved lettering: dark cut with a light lower lip, instead of bold black print. */
 .brick-name {
   position: relative;
   z-index: 1;
   font-family: 'Frank Ruhl Libre', 'Playfair Display', serif;
   font-weight: 700;
-  font-size: 1.05rem;
-  line-height: 1.15;
-  color: var(--text-dark);
-  direction: rtl;
+  font-size: 1.02rem;
+  line-height: 1.18;
+  color: var(--engrave);
   text-align: center;
-  padding: 0 10px;
-  white-space: normal;
+  padding: 0 12px;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  max-height: calc(1.15em * 2);
-  text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+  max-height: calc(1.18em * 2);
+  text-shadow:
+    0 1px 0 rgba(255,255,255,0.6),
+    0 -1px 0 rgba(60,40,18,0.12);
 }
+.brick-years {
+  position: relative;
+  z-index: 1;
+  font-family: 'Inter', sans-serif;
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: rgba(59,44,28,0.55);
+  direction: ltr;
+}
+
+/* Empty stones at the end of the wall invite a new name. */
+.brick.empty { filter: sepia(0.45) brightness(0.42); }
+.brick.empty .brick-name {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--gold-deep);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.brick.empty:hover, .brick.empty:focus-visible {
+  filter: sepia(0.3) brightness(0.75);
+  transform: translateY(-3px);
+  outline: none;
+}
+.brick.empty:hover .brick-name,
+.brick.empty:focus-visible .brick-name { opacity: 1; }
 
 /* EMPTY STATE */
 .empty-state {
@@ -246,7 +289,7 @@ body {
   color: var(--text-dark);
   width: 90%;
   max-width: 520px;
-  padding: 70px 50px;
+  padding: 70px 50px 56px;
   text-align: center;
   position: relative;
   border: 6px solid var(--mortar);
@@ -266,18 +309,18 @@ body {
 .close-btn:hover { opacity: 0.7; }
 
 .modal-he {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 3rem;
-  font-weight: 900;
-  direction: rtl;
-  margin-bottom: 15px;
+  font-family: 'Frank Ruhl Libre', serif;   /* Cormorant has no Hebrew letters */
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--engrave);
+  margin-bottom: 12px;
   line-height: 1.2;
 }
 .modal-en {
-  font-size: 1.1rem;
+  font-size: 0.95rem;
   letter-spacing: 0.2em;
-  color: var(--gold);
-  margin-bottom: 35px;
+  color: var(--gold-deep);
+  margin-bottom: 32px;
   text-transform: uppercase;
 }
 .modal-divider {
@@ -287,33 +330,31 @@ body {
   margin: 0 auto 24px;
 }
 .modal-dates-he {
-  font-size: 1rem;
-  opacity: 0.55;
+  font-family: 'Frank Ruhl Libre', serif;
+  font-size: 1.1rem;
+  opacity: 0.7;
   margin-bottom: 6px;
-  direction: rtl;
 }
 .modal-dates-en {
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 600;
   margin-bottom: 16px;
 }
 .modal-origin {
   font-size: 1rem;
-  margin-bottom: 36px;
+  margin-bottom: 32px;
   opacity: 0.6;
-  direction: rtl;
   color: inherit;
   text-decoration: none;
   display: block;
 }
+.modal-origin:empty { margin-bottom: 0; }
 .modal-origin-link {
   cursor: pointer;
   transition: opacity 0.2s;
 }
-.modal-origin-link:hover {
-  opacity: 0.9;
-  text-decoration: underline;
-}
+.modal-origin-link::before { content: "⌖ "; }
+.modal-origin-link:hover { opacity: 0.9; text-decoration: underline; }
 .modal-link {
   font-size: 0.75rem;
   letter-spacing: 0.15em;
@@ -328,8 +369,16 @@ body {
 
 @media (max-width: 600px) {
   .nav-logo { display: none; }
-  .modal-he { font-size: 2.4rem; }
+  .nav-links { padding: 0 20px; }
+  .wall-intro { padding-top: 40px; }
+  .wall-title { font-size: 2.1rem; }
+  .brick { height: 72px; }
+  .brick-name { font-size: 0.95rem; padding: 0 8px; }
+  .modal-he { font-size: 2.1rem; }
   .modal { padding: 52px 28px 40px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brick { transition: none; }
 }
 </style>
 </head>
@@ -343,28 +392,33 @@ body {
   </div>
   <div class="search-section">
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Search Hebrew or English...">
+      <input type="search" id="searchInput" placeholder="Search Hebrew or English..." aria-label="Search names">
     </div>
   </div>
 </header>
 
+<section class="wall-intro">
+  <h1 class="wall-title">The Wall</h1>
+  <p class="wall-count" id="wallCount"></p>
+</section>
+
 <div class="wall-outer-container">
   <div class="wall-alcove">
-    <main class="wall-grid" id="wall"></main>
+    <main class="wall-grid" id="wall" aria-label="Memorial wall"></main>
   </div>
 </div>
 <div id="emptyState" class="empty-state">No memorials found.</div>
 
 <!-- MODAL -->
 <div class="modal-backdrop" id="modalBackdrop">
-  <div class="modal">
-    <button class="close-btn" id="modalClose">✕</button>
-    <div class="modal-he"       id="modalHe"></div>
-    <div class="modal-en"       id="modalEn"></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalHe">
+    <button class="close-btn" id="modalClose" aria-label="Close">✕</button>
+    <div class="modal-he"       id="modalHe" dir="auto"></div>
+    <div class="modal-en"       id="modalEn" dir="auto"></div>
     <div class="modal-divider"></div>
-    <div class="modal-dates-he" id="modalDatesHe"></div>
-    <div class="modal-dates-en" id="modalDatesEn"></div>
-    <a class="modal-origin"   id="modalOrigin"></a>
+    <div class="modal-dates-he" id="modalDatesHe" dir="rtl"></div>
+    <div class="modal-dates-en" id="modalDatesEn" dir="ltr"></div>
+    <a class="modal-origin"   id="modalOrigin" dir="auto"></a>
     <div id="modalLinkContainer"></div>
   </div>
 </div>
@@ -424,7 +478,7 @@ const HARDCODED = [
     origin:        "פתח תקווה",
     tier:          "brick"
   },
-   {
+  {
     he_name:       "משפחת ריבלין",
     eng_name:      "rivlin family",
     born_str:      "",
@@ -434,16 +488,18 @@ const HARDCODED = [
     origin:        "ירושלים",
     tier:          "brick"
   },
-
 ];
 
 const wallEl      = document.getElementById("wall");
 const searchInput = document.getElementById("searchInput");
 const emptyState  = document.getElementById("emptyState");
 const backdrop    = document.getElementById("modalBackdrop");
+const countEl     = document.getElementById("wallCount");
 
 let allBricks = [];
+let shownBricks = [];
 let modalRequestId = 0;
+let lastFocused = null;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c =>
@@ -451,46 +507,115 @@ function esc(s) {
   );
 }
 
-function renderBricks(data) {
+// Same breakpoints as before: 6 / 5 / 4 / 3 / 2 bricks per row.
+function columnCount() {
+  const w = window.innerWidth;
+  if (w <= 420) return 2;
+  if (w <= 640) return 3;
+  if (w <= 860) return 4;
+  if (w <= 1100) return 5;
+  return 6;
+}
+
+function yearOf(value) {
+  const m = String(value || "").match(/(\d{3,4})(?!.*\d)/);
+  return m ? m[1] : "";
+}
+
+function yearsLine(p) {
+  const born = yearOf(p.born_display);
+  const died = yearOf(p.death_display);
+  if (born && died) return `${born} – ${died}`;
+  if (died) return `d. ${died}`;
+  if (born) return `b. ${born}`;
+  return "";
+}
+
+function nameBrick(p) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "brick named";
+  const name = p.he_name || p.eng_name || "";
+  const years = yearsLine(p);
+  b.innerHTML =
+    `<span class="brick-name" dir="auto">${esc(name)}</span>` +
+    (years ? `<span class="brick-years">${esc(years)}</span>` : "");
+  b.setAttribute("aria-label", [p.he_name, p.eng_name, years].filter(Boolean).join(", "));
+  b.onclick = () => openModal(p, b);
+  return b;
+}
+
+function halfBrick() {
+  const h = document.createElement("div");
+  h.className = "brick half";
+  h.setAttribute("aria-hidden", "true");
+  return h;
+}
+
+function blankBrick() {
+  const b = document.createElement("div");
+  b.className = "brick blank";
+  b.setAttribute("aria-hidden", "true");
+  return b;
+}
+
+function emptyBrick() {
+  const a = document.createElement("a");
+  a.className = "brick empty";
+  a.href = "dedicate.html";
+  a.innerHTML = `<span class="brick-name">Add a name</span>`;
+  return a;
+}
+
+function renderBricks(data, { fillWithEmpty = true } = {}) {
+  shownBricks = data;
   wallEl.innerHTML = "";
   if (!data.length) {
     emptyState.style.display = "block";
     return;
   }
   emptyState.style.display = "none";
-  data.forEach(p => {
-    const b = document.createElement("div");
-    b.className = "brick";
-    const name = p.he_name || p.eng_name || "";
-    b.innerHTML = `<div class="brick-name">${esc(name)}</div>`;
-    b.onclick = () => openModal(p);
-    wallEl.appendChild(b);
-  });
+
+  const cols = columnCount();
+  document.documentElement.style.setProperty("--cols", cols);
+
+  // Lay bricks in running bond: even rows hold `cols` bricks,
+  // odd rows a half brick, `cols - 1` bricks, and a half brick.
+  const frag = document.createDocumentFragment();
+  let i = 0;
+  for (let row = 0; i < data.length; row++) {
+    // On narrow phones (2 per row) an offset row would hold a single name, so skip the offset there.
+    const offset = cols > 2 && row % 2 === 1;
+    const perRow = offset ? cols - 1 : cols;
+    if (offset) frag.appendChild(halfBrick());
+    for (let k = 0; k < perRow; k++) {
+      if (i < data.length) frag.appendChild(nameBrick(data[i++]));
+      else frag.appendChild(fillWithEmpty ? emptyBrick() : blankBrick());
+    }
+    if (offset) frag.appendChild(halfBrick());
+  }
+  wallEl.appendChild(frag);
+}
+
+function updateCount(n) {
+  countEl.textContent = n ? `${n.toLocaleString("en-US")} names remembered` : "";
 }
 
 function formatGregorianDate(val) {
   if (!val) return "";
-
   const text = String(val).trim();
-
-  // A year-only value should remain a year.
   if (/^\d{4}$/.test(text)) return text;
 
-  // ISO: YYYY-MM-DD -> DD/MM/YYYY
   let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:\D|$)/);
   if (match) {
     const [, year, month, day] = match;
     return `${day.padStart(2, "0")}/${month.padStart(2, "0")}/${year}`;
   }
-
-  // European formats: DD/MM/YYYY or DD.MM.YYYY -> DD/MM/YYYY
   match = text.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{4})(?:\D|$)/);
   if (match) {
     const [, day, month, year] = match;
     return `${day.padStart(2, "0")}/${month.padStart(2, "0")}/${year}`;
   }
-
-  // ArcGIS date fields may occasionally arrive as millisecond timestamps.
   if (/^\d{12,13}$/.test(text)) {
     const date = new Date(Number(text));
     if (!Number.isNaN(date.getTime())) {
@@ -499,9 +624,15 @@ function formatGregorianDate(val) {
       return `${day}/${month}/${date.getUTCFullYear()}`;
     }
   }
-
-  // Preserve unexpected values rather than displaying a misleading fragment.
   return text;
+}
+
+// "born – died", or a clear label when only one date is known.
+function dateRange(born, died, bornLabel, diedLabel) {
+  if (born && died) return `${born} – ${died}`;
+  if (died) return `${diedLabel} ${died}`;
+  if (born) return `${bornLabel} ${born}`;
+  return "";
 }
 
 function setModalOrigin(p, originText, hasExactLocation = false) {
@@ -509,8 +640,6 @@ function setModalOrigin(p, originText, hasExactLocation = false) {
   originText = String(originText || "").trim();
   originEl.textContent = originText;
 
-  // Prefer the exact Memories point. If there is no point, app.js can still
-  // open the map by searching the displayed origin via the `place` parameter.
   let mapHref = "";
   if (originText) {
     mapHref = hasExactLocation && p.slug
@@ -537,19 +666,17 @@ function setModalOrigin(p, originText, hasExactLocation = false) {
   }
 }
 
-async function openModal(p) {
+async function openModal(p, fromEl) {
   const requestId = ++modalRequestId;
+  lastFocused = fromEl || null;
   document.getElementById("modalHe").textContent = p.he_name || "";
   document.getElementById("modalEn").textContent = p.eng_name || "";
 
-  const datesHe = [p.born_str, p.death_str].filter(Boolean).join(" – ");
-  document.getElementById("modalDatesHe").textContent = datesHe;
+  document.getElementById("modalDatesHe").textContent =
+    dateRange(p.born_str, p.death_str, "נולד/ה", "נפטר/ה");
+  document.getElementById("modalDatesEn").textContent =
+    dateRange(formatGregorianDate(p.born_display), formatGregorianDate(p.death_display), "Born", "Died");
 
-  const datesEn = [formatGregorianDate(p.born_display), formatGregorianDate(p.death_display)].filter(Boolean).join(" – ");
-  document.getElementById("modalDatesEn").textContent = datesEn;
-
-  // `origin` belongs to the Wall/Dedications layer. Exact location belongs
-  // to the Memories layer, so it cannot be read from this wall record.
   setModalOrigin(p, p.origin, false);
 
   document.getElementById("modalLinkContainer").innerHTML =
@@ -559,9 +686,8 @@ async function openModal(p) {
 
   backdrop.classList.add("open");
   document.body.style.overflow = "hidden";
+  document.getElementById("modalClose").focus();
 
-  // Check every slug against the public point layer. A matching visible
-  // feature upgrades the origin-search link to an exact memory-point link.
   if (p.slug) {
     try {
       const params = new URLSearchParams({
@@ -575,8 +701,6 @@ async function openModal(p) {
       const data = await res.json();
       const memory = data.features?.[0]?.attributes || {};
       const locationText = String(memory.location_label || "").trim();
-
-      // Ignore a late response if another brick was opened or the modal closed.
       if (requestId !== modalRequestId || !backdrop.classList.contains("open")) return;
       if (data.features?.length) {
         setModalOrigin(p, p.origin || locationText, true);
@@ -588,35 +712,58 @@ async function openModal(p) {
 }
 
 function closeModal() {
+  if (!backdrop.classList.contains("open")) return;
   modalRequestId++;
   backdrop.classList.remove("open");
   document.body.style.overflow = "";
+  if (lastFocused) lastFocused.focus();
 }
 
 document.getElementById("modalClose").onclick = closeModal;
 backdrop.addEventListener("click", e => { if (e.target === backdrop) closeModal(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
-searchInput.addEventListener("input", () => {
-  const q = searchInput.value.trim().toLowerCase();
+// Search ignores case, Hebrew geresh/gershayim styles and titles' punctuation,
+// so רמב"ם finds רמב״ם and the other way round.
+function normalize(s) {
+  return String(s || "").toLowerCase().replace(/["'״׳`]/g, "").replace(/\s+/g, " ").trim();
+}
+
+function applySearch() {
+  const q = normalize(searchInput.value);
   if (!q) { renderBricks(allBricks); return; }
-  renderBricks(allBricks.filter(p =>
-    (p.he_name  && p.he_name.includes(q)) ||
-    (p.eng_name && p.eng_name.toLowerCase().includes(q))
-  ));
+  renderBricks(
+    allBricks.filter(p => normalize(p.he_name).includes(q) || normalize(p.eng_name).includes(q)),
+    { fillWithEmpty: false }
+  );
+}
+searchInput.addEventListener("input", applySearch);
+
+// Re-lay the bond only when the number of bricks per row changes.
+let lastCols = columnCount();
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => {
+    const cols = columnCount();
+    if (cols !== lastCols) { lastCols = cols; applySearch(); }
+  }, 120);
 });
 
 async function loadWall() {
   allBricks = [...HARDCODED];
   renderBricks(allBricks);
+  updateCount(allBricks.length);
 
   try {
     const res = await fetch(API_BASE + "/wall");
     if (!res.ok) throw new Error("API error");
     const data = await res.json();
     const features = (data.features || []).map(f => f.attributes);
-    allBricks = [...HARDCODED, ...features];
-    renderBricks(allBricks);
+    // The API returns the newest dedications first; keep them at the top.
+    allBricks = [...features, ...HARDCODED];
+    updateCount(allBricks.length);
+    applySearch();
   } catch (err) {
     console.error("Wall API error:", err);
   }
