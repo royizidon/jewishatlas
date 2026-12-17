@@ -1,8 +1,9 @@
 /**
  * Jewish Atlas — Memories Mode
  * ============================
- * Adds an "Memories" filter chip that swaps the place layer for the
- * Memorial Wall layer (gold dots, one per dedication).
+ * Adds an "Memories" filter chip that shows the Memorial Wall layer
+ * (gold dots, one per dedication) with the places faded behind it when
+ * zoomed in, and hidden when zoomed out.
  *
  * Wired from app.js via:
  *   initMemoriesMode({ view, map, FeatureLayer, ..., globalLayer, search,
@@ -242,6 +243,9 @@
         "why_this_place", "connection_type", "tier", "show_on_map"
       ],
       definitionExpression: "show_on_map = 1",
+      // The service hides itself past ~1:51M (its minScale); show at every zoom instead
+      minScale: 0,
+      maxScale: 0,
       popupTemplate: memoriesPopupTemplate,
       renderer: memoriesRenderer,
       featureReduction: memoriesClusterConfig,
@@ -338,14 +342,29 @@
     // ------------------------------------------------------------------
     // Mode switching
     // ------------------------------------------------------------------
+    // In memories mode the places stay as faint context when zoomed in
+    // (individual points, still clickable) and disappear when zoomed out,
+    // where they would only be clusters competing with the memories.
+    // The memories layer was added after the places layer, so it draws on
+    // top and wins a tap where both overlap.
+    const LANDMARKS_FADED_OPACITY = 0.3;
+
+    function applyLandmarksForMemories() {
+      if (!memoriesLayer.visible) return;
+      globalLayer.opacity = LANDMARKS_FADED_OPACITY;
+      globalLayer.visible = view.zoom >= CLUSTER_ZOOM_THRESHOLD;
+    }
+    view.watch("zoom", applyLandmarksForMemories);
+
     function activateMemoriesMode() {
-      globalLayer.visible = false;
       memoriesLayer.visible = true;
+      applyLandmarksForMemories();
       activateMemoriesSearch();
     }
 
     function deactivateMemoriesMode() {
       memoriesLayer.visible = false;
+      globalLayer.opacity = 1;
       globalLayer.visible = true;
       restoreDefaultSearch();
     }
