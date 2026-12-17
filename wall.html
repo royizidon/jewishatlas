@@ -99,14 +99,6 @@ body {
   letter-spacing: 0.02em;
   color: #efe6d8;
 }
-.wall-count {
-  margin-top: 10px;
-  font-size: 0.72rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--gold);
-  min-height: 1em;
-}
 
 /* WALL */
 .wall-outer-container {
@@ -399,7 +391,6 @@ body {
 
 <section class="wall-intro">
   <h1 class="wall-title">The Wall</h1>
-  <p class="wall-count" id="wallCount"></p>
 </section>
 
 <div class="wall-outer-container">
@@ -494,7 +485,6 @@ const wallEl      = document.getElementById("wall");
 const searchInput = document.getElementById("searchInput");
 const emptyState  = document.getElementById("emptyState");
 const backdrop    = document.getElementById("modalBackdrop");
-const countEl     = document.getElementById("wallCount");
 
 let allBricks = [];
 let shownBricks = [];
@@ -595,10 +585,6 @@ function renderBricks(data, { fillWithEmpty = true } = {}) {
     if (offset) frag.appendChild(halfBrick());
   }
   wallEl.appendChild(frag);
-}
-
-function updateCount(n) {
-  countEl.textContent = n ? `${n.toLocaleString("en-US")} names remembered` : "";
 }
 
 function formatGregorianDate(val) {
@@ -753,7 +739,6 @@ window.addEventListener("resize", () => {
 async function loadWall() {
   allBricks = [...HARDCODED];
   renderBricks(allBricks);
-  updateCount(allBricks.length);
 
   try {
     const res = await fetch(API_BASE + "/wall");
@@ -762,7 +747,6 @@ async function loadWall() {
     const features = (data.features || []).map(f => f.attributes);
     // The API returns the newest dedications first; keep them at the top.
     allBricks = [...features, ...HARDCODED];
-    updateCount(allBricks.length);
     applySearch();
   } catch (err) {
     console.error("Wall API error:", err);
