@@ -68,12 +68,16 @@ function render(attrs, imageUrl) {
   const datesHe = [attrs.born_str, attrs.death_str].filter(Boolean).join(" – ");
   const datesEn = [formatDate(attrs.born_display), formatDate(attrs.death_display)].filter(Boolean).join(" – ");
 
+  // Built as text nodes, never as HTML: these values come from the public dedicate form.
   const datesWrap = document.getElementById("heroDates");
-  datesWrap.innerHTML = `
-    ${datesHe ? `<div class="dates-he">${datesHe}</div>` : ""}
-    ${datesEn ? `<div class="dates-en">${datesEn}</div>` : ""}
-    ${attrs.origin ? `<div class="origin-text">${attrs.origin}</div>` : ""}
-  `;
+  datesWrap.replaceChildren();
+  [["dates-he", datesHe], ["dates-en", datesEn], ["origin-text", attrs.origin]].forEach(([cls, text]) => {
+    if (!text) return;
+    const div = document.createElement("div");
+    div.className = cls;
+    div.textContent = text;
+    datesWrap.appendChild(div);
+  });
 
   // Portrait
   if (imageUrl) {
